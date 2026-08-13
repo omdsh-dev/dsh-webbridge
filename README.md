@@ -3,7 +3,7 @@
 > DeepSeek Harness(DSH)宿主插件:让模型通过 Kimi WebBridge 驱动你的
 > **真实浏览器**——导航、快照、点击、填写、求值、截图、网络检查、标签页管理。
 
-[English](README.en.md) | 中文
+[English](README.en.md) | [中文](README.md)
 
 ## 这是什么
 
@@ -68,7 +68,7 @@ kimi-webbridge status   # 期望看到 "extension_connected": true
 
 ```bash
 # 装进官方 web profile(建议 pin 到 tag/commit 保证稳定):
-dsh plugin --profile web add github:dsh-external/dsh-webbridge#v0.0.1
+dsh plugin --profile web add github:bill9109/dsh-webbridge#v0.0.1
 ```
 
 本包声明了 `dsh.bundle`,`dsh plugin add` 会把它追加为 profile 的 bundle

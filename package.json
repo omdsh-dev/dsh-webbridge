@@ -26,12 +26,12 @@
   "license": "BSD-3-Clause",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/dsh-external/dsh-webbridge.git"
+    "url": "git+https://github.com/bill9109/dsh-webbridge.git"
   },
   "bugs": {
-    "url": "https://github.com/dsh-external/dsh-webbridge/issues"
+    "url": "https://github.com/bill9109/dsh-webbridge/issues"
   },
-  "homepage": "https://github.com/dsh-external/dsh-webbridge#readme",
+  "homepage": "https://github.com/bill9109/dsh-webbridge#readme",
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"

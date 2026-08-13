@@ -72,7 +72,7 @@ error that tells you to run `~/.kimi-webbridge/bin/kimi-webbridge start`.
 
 ```bash
 # Add to the official web profile (pin to a tag/commit for stability):
-dsh plugin --profile web add github:dsh-external/dsh-webbridge#v0.0.1
+dsh plugin --profile web add github:bill9109/dsh-webbridge#v0.0.1
 ```
 
 This package declares `dsh.bundle`, so `dsh plugin add` appends it as a
