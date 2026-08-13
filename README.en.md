@@ -1,4 +1,4 @@
-# @dsh-external/dsh-webbridge
+# @bill9109/dsh-webbridge
 
 > A DeepSeek Harness (DSH) host plugin that lets the model drive your **REAL
 > browser** through Kimi WebBridge — navigate, snapshot, click, fill,
@@ -86,7 +86,7 @@ become available to the model.
 DSH's official `dsh-web-app` bundle ships a built-in plugin of the same
 nature (`@deepseek-ai/dsh-webbridge`, row id `webbridge`). This repository is
 the independent open-source edition, distributed as
-`@dsh-external/dsh-webbridge`: installing it **overrides the built-in by the
+`@bill9109/dsh-webbridge`: installing it **overrides the built-in by the
 same row id** and uses this package's code; without it, the built-in applies.
 The tools behave identically — same protocol layer — the difference is only
 who maintains the package.

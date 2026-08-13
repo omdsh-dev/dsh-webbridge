@@ -1,4 +1,4 @@
-# @dsh-external/dsh-webbridge
+# @bill9109/dsh-webbridge
 
 > DeepSeek Harness(DSH)宿主插件:让模型通过 Kimi WebBridge 驱动你的
 > **真实浏览器**——导航、快照、点击、填写、求值、截图、网络检查、标签页管理。
@@ -78,7 +78,7 @@ dsh plugin --profile web add github:bill9109/dsh-webbridge#v0.0.1
 ### 与 DSH 内置版的关系
 
 DSH 官方的 `dsh-web-app` bundle 也内置了同名插件(`@deepseek-ai/dsh-webbridge`,
-行 id `webbridge`)。本仓库是独立开源版,分发名为 `@dsh-external/dsh-webbridge`:
+行 id `webbridge`)。本仓库是独立开源版,分发名为 `@bill9109/dsh-webbridge`:
 安装后以**同 id 覆盖**内置版,使用本仓库的代码;不装则以内置版为准。两者
 工具行为一致,协议层相同——差异只在包的维护方。
 
