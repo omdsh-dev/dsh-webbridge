@@ -5,7 +5,7 @@ Focused fixes, tests, and documentation changes are welcome. By participating, y
 ## Before you start
 
 1. Read [README.md](README.md) — install, usage, and troubleshooting.
-2. Search existing [issues](https://github.com/bill9109/dsh-webbridge/issues) and pull requests before opening duplicate work.
+2. Search existing [issues](https://github.com/omdsh-dev/dsh-webbridge/issues) and pull requests before opening duplicate work.
 3. Open an issue before changing the tool surface (which `webbridge_*` tools are exposed, the session contract) or the bundle manifest (`cordis.patch.yml` — the row id `webbridge` deliberately matches the DSH built-in).
 4. Keep each change narrowly scoped. Do not mix a feature or fix with unrelated refactoring or generated-output churn.
 
@@ -32,4 +32,4 @@ Keep the bilingual README in sync (edit both `README.md` and `README.zh.md`, the
 ## Commit and release
 
 - Bump the version and update `CHANGELOG.md` (Keep a Changelog format) in the same change that ships a user-visible difference.
-- Tag releases with a semantic version (`v0.0.2`) and push tags with the release.
+- Tag releases with a semantic version (`v0.0.3`) and push tags with the release.

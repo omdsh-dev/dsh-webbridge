@@ -1,11 +1,11 @@
 # dsh-webbridge — 通过 Kimi WebBridge 驱动你真实浏览器的模型工具
 
-[![Release v0.0.2](https://img.shields.io/badge/release-v0.0.2-5B4CF0?style=flat-square)](https://github.com/bill9109/dsh-webbridge/releases/tag/v0.0.2)
+[![Release v0.0.3](https://img.shields.io/badge/release-v0.0.3-5B4CF0?style=flat-square)](https://github.com/omdsh-dev/dsh-webbridge/releases/tag/v0.0.3)
 [![License: BSD-3-Clause](https://img.shields.io/badge/license-BSD--3--Clause-0B7285?style=flat-square)](LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-%5E20%20%7C%20%3E%3D22-339933?style=flat-square&logo=nodedotjs&logoColor=white)](package.json)
 [![DSH profiles](https://img.shields.io/badge/DSH-Web-5B4CF0?style=flat-square)](cordis.patch.yml)
 
-**安装：** `dsh plugin --profile web add github:bill9109/dsh-webbridge`
+**安装：** `dsh plugin --profile web add github:omdsh-dev/dsh-webbridge`
 
 **DeepSeek Harness 宿主插件：把 Kimi WebBridge 的本地守护进程桥接成 11 个 `webbridge_*` 模型工具，让模型操作你自己的浏览器——登录态、Cookie、已打开的标签页全保留——而不是无头浏览器。**
 
@@ -95,11 +95,11 @@ kimi-webbridge status   # 期望看到 "extension_connected": true
 **无需修改 DSH 源码、无需手写 patch**：
 
 ```sh
-dsh plugin --profile web add github:bill9109/dsh-webbridge
+dsh plugin --profile web add github:omdsh-dev/dsh-webbridge
 ```
 
 需要稳定版本时 pin 到 tag：
-`dsh plugin --profile web add github:bill9109/dsh-webbridge#v0.0.2`。
+`dsh plugin --profile web add github:omdsh-dev/dsh-webbridge#v0.0.3`。
 
 命令内部 = 在 profile 目录执行 `pnpm add <spec>`，
 自动把声明了 `dsh.bundle` 的包追加进 `dsh.profile.bundles`。
@@ -118,7 +118,7 @@ dsh plugin --profile web add /path/to/dsh-webbridge
 ### 升级
 
 ```sh
-dsh plugin --profile web update github:bill9109/dsh-webbridge
+dsh plugin --profile web update github:omdsh-dev/dsh-webbridge
 ```
 
 本地路径安装则对替换后的 checkout 重新执行 `add`，
@@ -127,7 +127,7 @@ dsh plugin --profile web update github:bill9109/dsh-webbridge
 ### 卸载
 
 ```sh
-dsh plugin --profile web remove @bill9109/dsh-webbridge
+dsh plugin --profile web remove @omdsh-dev/dsh-webbridge
 ```
 
 命令内部 = 在 profile 目录执行 `pnpm remove <pkg>` + 自动把它从
@@ -138,7 +138,7 @@ dsh plugin --profile web remove @bill9109/dsh-webbridge
 
 DSH 官方的 `dsh-web-app` bundle 也内置了同名插件
 （`@deepseek-ai/dsh-webbridge`，行 id `webbridge`）。
-本仓库是独立开源版，分发名为 `@bill9109/dsh-webbridge`：
+本仓库是独立开源版，分发名为 `@omdsh-dev/dsh-webbridge`：
 安装后以**同 id 覆盖**内置版，
 使用本仓库的代码；不装则以内置版为准。
 两者工具行为一致，
@@ -225,7 +225,7 @@ checkout）里运行，设 `KIMI_WEBBRIDGE_IT=1` 可跑真实
 ## 社区与关于
 
 - 可复现的 bug、聚焦的功能请求和使用问题，走
-  [GitHub Issues](https://github.com/bill9109/dsh-webbridge/issues)。
+  [GitHub Issues](https://github.com/omdsh-dev/dsh-webbridge/issues)。
 - 提变更前先读 [CONTRIBUTING.md](CONTRIBUTING.md)；安全问题
   通过 [SECURITY.md](SECURITY.md) 私有上报。
 - 版本与兼容性说明见 [CHANGELOG.md](CHANGELOG.md)。

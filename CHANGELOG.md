@@ -4,6 +4,12 @@ All notable user-facing changes to dsh-webbridge are documented in this file. Th
 
 ## [Unreleased]
 
+## [0.0.3] - 2026-08-14
+
+### Changed
+
+- Migrated to the omdsh-dev GitHub organization: package scope `@omdsh-dev/dsh-webbridge`, repository/homepage/bugs/install commands point at `github.com/omdsh-dev/dsh-webbridge`, built `lib/` re-registered under the new name.
+
 ## [0.0.2] - 2026-08-14
 
 ### Changed

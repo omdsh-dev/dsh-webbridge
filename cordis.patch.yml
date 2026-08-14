@@ -15,4 +15,4 @@
     # plugin surfaces the local kimi-webbridge daemon (installed separately,
     # see README) as webbridge_* model tools.
     - id: webbridge
-      name: '@bill9109/dsh-webbridge'
+      name: '@omdsh-dev/dsh-webbridge'

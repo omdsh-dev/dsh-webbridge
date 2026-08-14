@@ -3,7 +3,7 @@
 ## Start here
 
 - Read the [README](README.md) for installation, configuration, usage, and troubleshooting.
-- Search existing [issues](https://github.com/bill9109/dsh-webbridge/issues) and [pull requests](https://github.com/bill9109/dsh-webbridge/pulls) before opening a duplicate.
+- Search existing [issues](https://github.com/omdsh-dev/dsh-webbridge/issues) and [pull requests](https://github.com/omdsh-dev/dsh-webbridge/pulls) before opening a duplicate.
 
 ## Where to ask
 
