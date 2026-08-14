@@ -1,150 +1,241 @@
-# @bill9109/dsh-webbridge
+# dsh-webbridge — Model tools that drive your REAL browser via Kimi WebBridge
 
-> DeepSeek Harness(DSH)宿主插件:让模型通过 Kimi WebBridge 驱动你的
-> **真实浏览器**——导航、快照、点击、填写、求值、截图、网络检查、标签页管理。
+[![Release v0.0.2](https://img.shields.io/badge/release-v0.0.2-5B4CF0?style=flat-square)](https://github.com/bill9109/dsh-webbridge/releases/tag/v0.0.2)
+[![License: BSD-3-Clause](https://img.shields.io/badge/license-BSD--3--Clause-0B7285?style=flat-square)](LICENSE)
+[![Node.js](https://img.shields.io/badge/Node.js-%5E20%20%7C%20%3E%3D22-339933?style=flat-square&logo=nodedotjs&logoColor=white)](package.json)
+[![DSH profiles](https://img.shields.io/badge/DSH-Web-5B4CF0?style=flat-square)](cordis.patch.yml)
 
-[English](README.en.md) | [中文](README.md)
+**Install:** `dsh plugin --profile web add github:bill9109/dsh-webbridge`
 
-## 这是什么
+**A DeepSeek Harness host plugin: it bridges Kimi WebBridge's local daemon into eleven `webbridge_*` model tools, so the model operates **your own browser** — logins, cookies, and already-open tabs included — instead of a headless one.**
 
-`dsh-webbridge` 是 [DeepSeek Harness](https://github.com/deepseek-ai)(DSH)
-的宿主插件。它把 Kimi WebBridge 的本地守护进程桥接成 11 个 `webbridge_*`
-模型工具,让模型可以操作**用户自己的浏览器**——登录态、Cookie、已打开的
-标签页全保留——而不是无头浏览器。浏览器状态留在用户浏览器里,绝不进入
-模型请求。
+[English](README.md) | [中文](README.zh.md)
 
-它**不包含**任何浏览器驱动代码:真正的活由 Kimi WebBridge 守护进程和
-浏览器扩展完成,本插件只在 DSH 一侧把能力翻译成模型工具。
+## Why this exists
 
-## 工作原理
+When a model task has to touch a real website — a page behind your login, carrying your session and your already-open tabs — a headless browser cannot help: it holds none of your state and would ask you to authenticate all over again. `dsh-webbridge` exists to hand the model control of **your real browser** while keeping that browser state strictly on your machine, never inside a model request.
 
-```
-模型 ── webbridge_* 工具 ──▶ dsh-webbridge 插件
-                                  │ POST /command
-                                  ▼
-                        kimi-webbridge 守护进程 (127.0.0.1:10086)
-                                  │
-                                  ▼
-                        WebBridge 浏览器扩展
-                                  │
-                                  ▼
-                        用户真实浏览器(含登录态)
-```
+It ships **no browser-driving code of its own**: the actual work is done by the Kimi WebBridge daemon and browser extension. This plugin only translates that capability into model-facing tools on the DSH side.
 
-每次工具调用就是一次到本机守护进程的 HTTP 往返;返回载荷被压缩成一行
-`summary` + 原始 `detail`。
+## Features
 
-## 特性
-
-- **真实浏览器,不是无头浏览器**:登录态、Cookie、活动会话全保留
-- **11 个模型工具**:navigate / find_tab / snapshot / click / fill /
+- **Real browser, not headless**: logins, cookies, and live sessions preserved
+- **Eleven model tools**: navigate / find_tab / snapshot / click / fill /
   evaluate / screenshot / list_tabs / network / close_tab / close_session
-- **一个任务 = 一个标签组**:`session` 名分组标签页,任务之间干净隔离
-- **本地优先**:守护进程跑在本机,浏览器状态不出你的机器
-- **无 KV Cache 负担**:浏览器状态存在于模型请求之外
+- **One task = one tab group**: a `session` name groups tabs, keeping tasks
+  cleanly isolated
+- **Local-first**: the daemon runs on your machine; browser state never leaves it
+- **No KV-cache burden**: browser state lives outside the model request
 
-## 前置依赖(必装!)
+## Usage
 
-本插件只是适配层,**不装下面的东西,浏览器控制不成立**。必须单独安装
-Kimi WebBridge(月之暗面的独立产品,本插件不含其任何代码)。安装与浏览器
-扩展的完整配置步骤见 Kimi 官方页面:
-[功能页](https://www.kimi.com/zh-cn/features/webbridge) /
-[帮助中心](https://www.kimi.com/zh-cn/help/kimi-webbridge/kimi-webbridge-introduction)。
-摘要如下:
+### Prerequisites (required!)
+
+This plugin is an adapter — **without the pieces below, browser control does
+not work**. You must install Kimi WebBridge separately (an independent product
+by Moonshot AI; this plugin contains none of its code). Full install and
+browser-extension setup instructions live on Kimi's official pages:
+[feature page](https://www.kimi.com/features/webbridge) /
+[help center](https://www.kimi.com/help/kimi-webbridge/kimi-webbridge-introduction).
+In short:
 
 ```bash
-# 1. 安装守护进程:
+# 1. Install the daemon:
 curl -fsSL https://cdn.kimi.com/webbridge/install.sh | bash
 
-# 2. 安装 Kimi WebBridge 浏览器扩展并连接守护进程(Chrome 应用商店搜索
-#    "Kimi WebBridge"),然后检查就绪:
-kimi-webbridge status   # 期望看到 "extension_connected": true
+# 2. Install the Kimi WebBridge browser extension and let it connect to the
+#    daemon (search "Kimi WebBridge" in the Chrome Web Store), then check:
+kimi-webbridge status   # expect "extension_connected": true
 ```
 
-守护进程未运行时,工具会以 `daemon_unreachable` 错误响亮失败,并提示你运行
-`~/.kimi-webbridge/bin/kimi-webbridge start`。
+If the daemon is not running, tools fail loud with a `daemon_unreachable`
+error that tells you to run `~/.kimi-webbridge/bin/kimi-webbridge start`.
 
-## 安装
+### Model experience
 
-```bash
-# 装进官方 web profile(建议 pin 到 tag/commit 保证稳定):
-dsh plugin --profile web add github:bill9109/dsh-webbridge#v0.0.1
+| Tool | Purpose |
+|------|---------|
+| `webbridge_navigate` | Open a URL (new tab or current), set the tab group label |
+| `webbridge_find_tab` | Re-select a tab this task opened, or borrow the user's active tab |
+| `webbridge_snapshot` | Read the page's accessibility tree (text + `@e` refs) |
+| `webbridge_click` | Click an element by `@e` ref or CSS selector |
+| `webbridge_fill` | Type into inputs / textareas / contenteditable editors |
+| `webbridge_evaluate` | Run JS in the page (async supported) |
+| `webbridge_screenshot` | Capture the page or one element to a file path |
+| `webbridge_list_tabs` | List the tabs opened in the session |
+| `webbridge_network` | Inspect network activity (start/stop/list/detail) |
+| `webbridge_close_tab` | Close the current tab of the session |
+| `webbridge_close_session` | Close ALL tabs of the session (clears the tab group) |
+
+### Session and closing rules (model contract)
+
+These rules come from the upstream Kimi WebBridge skill and are part of the
+model contract:
+
+- **One task = one session = one tab group.** Pick a `session` name at the
+  task's start and keep it on EVERY call — never switch mid-task.
+- **Name it after the task**, not the site (`camping-research`, not
+  `kimi.com`).
+- **`group_title`** is the human-readable group label, set on the FIRST
+  `navigate` of the task, written in the user's language.
+- **Closing is always user-initiated.** Call `webbridge_close_session` ONLY
+  when the user explicitly asks to close/clear the tabs; never close tabs
+  automatically at the end of a task.
+
+### Configuration
+
+The daemon address defaults to `http://127.0.0.1:10086`. The plugin accepts
+no configuration today; the `baseUrl` seam exists for tests.
+
+## Install
+
+The plugin is a DSH **bundle** (`package.json` declares `dsh.bundle`, and
+`cordis.patch.yml` carries the patch). Install it into the `web` profile
+with the standard `dsh plugin` mechanism — **no DSH source changes and no
+hand-written patch**:
+
+```sh
+dsh plugin --profile web add github:bill9109/dsh-webbridge
 ```
 
-本包声明了 `dsh.bundle`,`dsh plugin add` 会把它追加为 profile 的 bundle
-层并自动注册插件——不需要手写任何 patch。装完重启 `dsh web`(production
-模式没有热更新,必须重启),刷新页面后模型即可看到 `webbridge_*` 工具。
+For a stable install, pin the version:
+`dsh plugin --profile web add github:bill9109/dsh-webbridge#v0.0.2`.
 
-### 与 DSH 内置版的关系
+Internally the command runs `pnpm add <spec>` in the profile directory and
+automatically appends packages that declare `dsh.bundle` to
+`dsh.profile.bundles`. You can also clone it and install from a local path
+(for development):
 
-DSH 官方的 `dsh-web-app` bundle 也内置了同名插件(`@deepseek-ai/dsh-webbridge`,
-行 id `webbridge`)。本仓库是独立开源版,分发名为 `@bill9109/dsh-webbridge`:
-安装后以**同 id 覆盖**内置版,使用本仓库的代码;不装则以内置版为准。两者
-工具行为一致,协议层相同——差异只在包的维护方。
-
-## 模型体验
-
-### 工具一览
-
-| 工具 | 用途 |
-|------|------|
-| `webbridge_navigate` | 打开 URL(新标签或当前标签),设置标签组标签 |
-| `webbridge_find_tab` | 重新选择本任务打开的标签,或借用用户当前活动标签 |
-| `webbridge_snapshot` | 读取页面的无障碍树(文本 + `@e` 引用) |
-| `webbridge_click` | 按 `@e` 引用或 CSS 选择器点击元素 |
-| `webbridge_fill` | 在输入框 / 文本域 / contenteditable 编辑器中输入 |
-| `webbridge_evaluate` | 在页面中运行 JS(支持 async) |
-| `webbridge_screenshot` | 截取页面或单个元素,输出到文件路径 |
-| `webbridge_list_tabs` | 列出会话中打开的标签页 |
-| `webbridge_network` | 检查网络活动(start/stop/list/detail) |
-| `webbridge_close_tab` | 关闭会话的当前标签页 |
-| `webbridge_close_session` | 关闭会话的所有标签页(清空整个标签组) |
-
-### 会话与关闭规则(模型契约)
-
-以下规则来自 Kimi WebBridge 上游 skill,是模型必须遵守的契约:
-
-- **一个任务 = 一个 session = 一个标签组。** 任务开始时选定一个 `session`
-  名,并在**每次**调用中保持不变——切勿中途切换。
-- **以任务命名**,而非站点(如 `camping-research`,而不是 `kimi.com`)。
-- **`group_title`** 是标签组的人类可读标签,在任务**第一次** `navigate`
-  时设置,用用户的语言书写。
-- **关闭永远是用户发起的。** 仅在用户明确要求关闭/清理标签时调用
-  `webbridge_close_session`;任务结束绝不自动关闭。
-
-## 配置
-
-守护进程地址默认为 `http://127.0.0.1:10086`。插件目前不接受配置;
-`baseUrl` 接缝为测试保留。
-
-## 已知限制
-
-- **`event.isTrusted`** —— 严格检查可信输入的部分站点(银行门户、验证码)
-  会忽略合成的 click/fill;守护进程的 `cdp` 逃生口暂未暴露为工具
-- **跨域 iframe** —— snapshot/click/fill/evaluate 仅作用于顶层 frame
-- **截图** —— 守护进程写入临时路径并返回路径,模型需用 Read 工具查看图片
-- **守护进程生命周期** —— 标签组由守护进程维护,重启守护进程会清空
-
-## 开发
-
-```bash
-# 构建(peer 依赖与工具链来自 DSH:设 DSH_CHECKOUT 指向源码 checkout,
-# 或确保 PATH 里有 dsh 且跑过一次):
-DSH_CHECKOUT=/path/to/dsh pnpm build     # tsc → lib/types,tsdown → lib/index.js
+```sh
+dsh plugin --profile web add /path/to/dsh-webbridge
 ```
 
-`lib/` 已提交到仓库,git 安装直接拿到构建产物,无需构建。单元测试
-(`tests/client.spec.ts`)用 mock HTTP 守护进程,无需真装 Kimi;在带 vitest
-的环境(如 DSH checkout)里运行,设 `KIMI_WEBBRIDGE_IT=1` 可跑真实守护进程
-的集成测试。
+The repository ships its build output (`lib/`), so the plugin works right
+after installing — no build step needed. After installing, **restart the Web
+UI** (production mode has no hot reload) and refresh the page — the
+`webbridge_*` tools become available to the model.
 
-## 致谢与商标
+### Upgrade
 
-本插件的协议层与 [Kimi WebBridge](https://www.kimi.com/) 兼容。Kimi
-WebBridge 是月之暗面(Moonshot AI)的产品与商标;其守护进程、浏览器扩展及
-代码均归月之暗面所有,需按 Kimi 自身的条款单独安装使用。本插件仅做 HTTP
-协议适配,不含上述任何代码。
+```sh
+dsh plugin --profile web update github:bill9109/dsh-webbridge
+```
+
+For a local-path installation, run `add` again against the replacement
+checkout, then restart the Web UI and refresh.
+
+### Uninstall
+
+```sh
+dsh plugin --profile web remove @bill9109/dsh-webbridge
+```
+
+The command runs `pnpm remove <pkg>` in the profile directory and removes
+the package from `dsh.profile.bundles`. After uninstalling, restart web and
+refresh — the DSH built-in plugin (same row id `webbridge`) takes over again.
+
+### Relationship to the DSH built-in
+
+DSH's official `dsh-web-app` bundle ships a built-in plugin of the same
+nature (`@deepseek-ai/dsh-webbridge`, row id `webbridge`). This repository
+is the independent open-source edition, distributed as
+`@bill9109/dsh-webbridge`: installing it **overrides the built-in by the
+same row id** and uses this package's code; without it, the built-in applies.
+The tools behave identically — same protocol layer — the difference is only
+who maintains the package.
+
+## Troubleshooting
+
+| Symptom | Resolution |
+| --- | --- |
+| Tools fail with `daemon_unreachable` | The Kimi WebBridge daemon is not running — start it with `~/.kimi-webbridge/bin/kimi-webbridge start`, then confirm with `kimi-webbridge status` |
+| `kimi-webbridge status` shows `"extension_connected": false` | Install the Kimi WebBridge browser extension (Chrome Web Store) and let it connect to the daemon; restart the browser if it still shows disconnected |
+| `webbridge_*` tools not visible to the model after install | The Web UI must be restarted and the page refreshed (production mode has no hot reload); verify the bundle row is in the profile (`dsh --profile web --dump-config \| grep webbridge`) |
+| Clicks / fills ignored on some sites | Sites that strictly check `event.isTrusted` (banking portals, captchas) ignore synthetic events; the daemon's `cdp` escape hatch is not exposed as a tool yet |
+| Snapshot / click / fill / evaluate miss an iframe | Cross-origin iframes are not supported — these tools operate on the top frame only |
+| Screenshots return a path but no image | The daemon writes to a temporary path and returns the path; use a Read tool to view the image |
+| Tab groups suddenly empty | Tab groups are maintained by the daemon; restarting the daemon clears them — recreate the session |
+
+## Repository specifics
+
+### How it works
+
+```
+model ── webbridge_* tools ──▶ dsh-webbridge plugin
+                                   │ POST /command
+                                   ▼
+                         kimi-webbridge daemon (127.0.0.1:10086)
+                                   │
+                                   ▼
+                         WebBridge browser extension
+                                   │
+                                   ▼
+                         user's REAL browser (with logins)
+```
+
+Every tool call is one HTTP round-trip to the local daemon. The returned
+payload is folded into a compact one-line `summary` plus the raw `detail`.
+
+### Directory structure
+
+```
+dsh-webbridge/
+├── src/               # plugin source: index.ts (registration), tools.ts (the 11
+│                      #   webbridge_* tools), client.ts (HTTP client), invariant.ts
+├── lib/               # committed build output (tsc types + tsdown bundle) — git
+│                      #   installs consume this directly
+├── tests/             # client.spec.ts — unit tests against a mock HTTP daemon
+├── scripts/           # build.mjs (bundle build), verify-i18n.mjs (bilingual check)
+├── cordis.patch.yml   # the DSH bundle patch — row id `webbridge` (overrides built-in)
+├── README.md          # English main readme
+├── README.zh.md       # Chinese readme
+└── package.json
+```
+
+### Known limitations
+
+- **`event.isTrusted`** — sites that strictly check trusted input (some banking
+  portals, captchas) ignore synthetic `click`/`fill`; the daemon's `cdp`
+  escape hatch is not exposed as a tool yet
+- **Cross-origin iframes** — snapshot/click/fill/evaluate operate on the top
+  frame only
+- **Screenshots** — the daemon writes to a temp path and returns the path; the
+  model must use a Read tool to view the image
+- **Daemon lifecycle** — tab groups are maintained by the daemon; restarting
+  the daemon clears them
+
+## Development and verification
+
+```sh
+pnpm install
+DSH_CHECKOUT=/path/to/dsh pnpm run build   # tsc → lib/types, tsdown → lib/index.js
+```
+
+Peer dependencies and the toolchain come from DSH: set `DSH_CHECKOUT` to a
+source checkout, or have `dsh` on `PATH` and run it once. `lib/` is
+committed, so git installs consume the built artifacts directly — no build
+needed. Unit tests (`tests/client.spec.ts`) run against a mock HTTP daemon,
+so no real Kimi install is required; run them in an environment with vitest
+(e.g. the DSH checkout), and set `KIMI_WEBBRIDGE_IT=1` to run the integration
+tests against a live daemon.
+
+Keep the bilingual README in sync: edit both `README.md` and
+`README.zh.md`, then run `node scripts/verify-i18n.mjs --write`.
+
+## Community and About
+
+- Use [GitHub Issues](https://github.com/bill9109/dsh-webbridge/issues) for
+  reproducible bugs, focused feature requests, and usage questions.
+- Read [CONTRIBUTING.md](CONTRIBUTING.md) before proposing changes; report
+  vulnerabilities privately via [SECURITY.md](SECURITY.md).
+- Follow releases and compatibility notes in [CHANGELOG.md](CHANGELOG.md).
+- **Acknowledgements & trademarks**: this plugin's protocol layer is
+  compatible with [Kimi WebBridge](https://www.kimi.com/). Kimi WebBridge is a
+  product and trademark of Moonshot AI; its daemon, browser extension, and
+  their code belong to Moonshot AI and must be installed and used under Kimi's
+  own terms. This plugin is an HTTP-protocol adapter only and contains none of
+  that code.
 
 ## License
 
-BSD-3-Clause。见 [LICENSE](LICENSE)。
+BSD-3-Clause. See [LICENSE](LICENSE).
