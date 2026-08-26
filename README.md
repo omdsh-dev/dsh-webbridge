@@ -127,7 +127,7 @@ checkout, then restart the Web UI and refresh.
 ### Uninstall
 
 ```sh
-dsh plugin --profile web remove @omdsh-dev/dsh-webbridge
+dsh plugin --profile web remove dsh-webbridge
 ```
 
 The command runs `pnpm remove <pkg>` in the profile directory and removes
@@ -139,7 +139,7 @@ refresh — the DSH built-in plugin (same row id `webbridge`) takes over again.
 DSH's official `dsh-web-app` bundle ships a built-in plugin of the same
 nature (`@deepseek-ai/dsh-webbridge`, row id `webbridge`). This repository
 is the independent open-source edition, distributed as
-`@omdsh-dev/dsh-webbridge`: installing it **overrides the built-in by the
+`dsh-webbridge`: installing it **overrides the built-in by the
 same row id** and uses this package's code; without it, the built-in applies.
 The tools behave identically — same protocol layer — the difference is only
 who maintains the package.

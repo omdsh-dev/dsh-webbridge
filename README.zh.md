@@ -127,7 +127,7 @@ dsh plugin --profile web update github:omdsh-dev/dsh-webbridge
 ### 卸载
 
 ```sh
-dsh plugin --profile web remove @omdsh-dev/dsh-webbridge
+dsh plugin --profile web remove dsh-webbridge
 ```
 
 命令内部 = 在 profile 目录执行 `pnpm remove <pkg>` + 自动把它从
@@ -138,7 +138,7 @@ dsh plugin --profile web remove @omdsh-dev/dsh-webbridge
 
 DSH 官方的 `dsh-web-app` bundle 也内置了同名插件
 （`@deepseek-ai/dsh-webbridge`，行 id `webbridge`）。
-本仓库是独立开源版，分发名为 `@omdsh-dev/dsh-webbridge`：
+本仓库是独立开源版，分发名为 `dsh-webbridge`：
 安装后以**同 id 覆盖**内置版，
 使用本仓库的代码；不装则以内置版为准。
 两者工具行为一致，

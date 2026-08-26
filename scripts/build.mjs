@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Build the @omdsh-dev/dsh-webbridge bundle.
+ * Build the dsh-webbridge bundle.
  *
  * Peer dependencies (cordis, @deepseek-ai/dsh-*) resolve from the running
  * DSH's module fallback (`$DSH_HOME/profiles/node_modules`), the flat

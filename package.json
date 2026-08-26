@@ -1,5 +1,5 @@
 {
-  "name": "@omdsh-dev/dsh-webbridge",
+  "name": "dsh-webbridge",
   "version": "0.0.3",
   "description": "Kimi WebBridge host plugin for DeepSeek Harness: model tools that drive the user's REAL browser (navigate, snapshot, click, fill, evaluate, screenshot, network inspection, tab management) through the local kimi-webbridge daemon",
   "keywords": [

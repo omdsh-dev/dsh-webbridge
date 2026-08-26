@@ -2,5 +2,5 @@
 # last confirmed-consistent state. Both languages carry equal authority; after
 # editing either side, bring the other along and re-record with:
 #   node scripts/verify-i18n.mjs --write
-README.md: a4b903bd762ede258ac7019d09fd82d91650c80f
-README.zh.md: 0206e75a56ee565cc504a4e69b957c1b879f369b
+README.md: 5cda5999cdc9d9219140314acbdef80d4412035e
+README.zh.md: bbdbf90d65a3c79330aafb4e42c9e305fd8dee73
